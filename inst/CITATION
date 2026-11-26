@@ -1,4 +1,4 @@
-citHeader("To cite LHWL in publications, use:")
+citHeader("Please cite the software and, for Gaussian LHWR, the methods paper:")
 
 bibentry(
   bibtype = "Manual",
@@ -11,4 +11,14 @@ bibentry(
   year = "2026",
   note = paste("R package version", meta$Version),
   url = "https://github.com/byuzbasi/LHWL"
+)
+
+bibentry(
+  bibtype = "Misc",
+  key = "YuzbasiLHWR2026",
+  title = "Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated Representations",
+  author = c(person("Bahadır", "Yüzbaşı"), person("Zühal", "Küçükarslan Yüzbaşı")),
+  year = "2026",
+  note = "arXiv:2609.22985. Accepted pending minor revisions at The American Statistician",
+  url = "https://arxiv.org/abs/2609.22985"
 )

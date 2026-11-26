@@ -33,8 +33,8 @@ Lorentz Hyperbolic Weighted Regression (LHWR) is the original unpenalized
 foundation. Lorentz Hyperbolic Weighted Penalized Regression (LHWPR) adds
 regularization and focal variable selection. This guide starts with LHWR;
 the companion [LHWPR-Lasso tutorial](lhwpr-lasso.html) develops the sparse
-extension. The package's software citation is @LHWL. Manuscript identifiers
-will be added after the corresponding public records are available.
+extension. Cite @LHWL for the software and @YuzbasiLHWR2026 for the
+Gaussian LHWR method and its theory for fixed and estimated representations.
 
 Two LHWR companions develop the research workflow in detail:
 [kernels, bandwidth selection and diagnostics](lhwr-diagnostics-and-tuning.html)
@@ -743,7 +743,5 @@ workflows should use the documented LHWR and LHWPR interfaces.
 
 ## References
 
-Use `citation("LHWL")` for the software record. LHWR is the primary
-methodological foundation; users of a subsequently published extension
-should additionally cite that extension. This candidate deliberately
-contains no unverified arXiv identifiers or manuscript publication claims.
+Use `citation("LHWL")` for the software and methods references. The Gaussian
+LHWR paper does not establish guarantees for binomial or penalized fits.

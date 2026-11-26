@@ -93,9 +93,8 @@ geometric coordinate.</p>
 unpenalized foundation. Lorentz Hyperbolic Weighted Penalized Regression
 (LHWPR) adds regularization and focal variable selection. This guide
 starts with LHWR; the companion <a href="lhwpr-lasso.html">LHWPR-Lasso
-tutorial</a> develops the sparse extension. The package’s software
-citation is <span class="citation">Yüzbaşı and Küçükarslan Yüzbaşı (<a href="#ref-LHWL">2026</a>)</span>. Manuscript identifiers will be added
-after the corresponding public records are available.</p>
+tutorial</a> develops the sparse extension. Cite <span class="citation">Yüzbaşı and Küçükarslan Yüzbaşı (<a href="#ref-LHWL">2026a</a>)</span> for the software and <span class="citation">Yüzbaşı and Küçükarslan Yüzbaşı (<a href="#ref-YuzbasiLHWR2026">2026b</a>)</span> for the Gaussian LHWR
+method and its theory for fixed and estimated representations.</p>
 <p>Two LHWR companions develop the research workflow in detail: <a href="lhwr-diagnostics-and-tuning.html">kernels, bandwidth selection and
 diagnostics</a> and <a href="lhwr-graphics.html">visualizing and
 reporting results</a>. The first covers CV/AICc, F1–F3, Moran/LISA and
@@ -585,7 +584,7 @@ estimate of generalization after tuning.</p>
 hyperbolic distances. This is useful for checking whether bandwidth
 selection is learning a meaningful local scale on <span class="math inline">H^2</span>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://byuzbasi.github.io/LHWL/">LHWL</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/byuzbasi/LHWL" class="external-link">LHWL</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20260615</span><span class="op">)</span></span>
 <span></span>
@@ -847,7 +846,7 @@ true coefficients are not known in real applications.</p>
 <span><span class="co">#&gt; x1         0.04382  0.85184  1.02923  1.11271  1.34881 2.163</span></span>
 <span><span class="co">#&gt; x2        -1.96836 -1.26490 -1.07160 -1.02508 -0.72852 0.347</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Elapsed: 0.00674891 seconds</span></span>
+<span><span class="co">#&gt; Elapsed: 0.00449491 seconds</span></span>
 <span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Summary of LHWR</span></span>
@@ -1390,14 +1389,18 @@ installing a newer package is not a reason to silently replace them.</p>
 <span><span class="co">#&gt; [1] LHWL_0.3.1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] digest_0.6.39     desc_1.4.3        R6_2.6.1          fastmap_1.2.0    </span></span>
-<span><span class="co">#&gt;  [5] xfun_0.57         cachem_1.1.0      knitr_1.51        htmltools_0.5.9  </span></span>
-<span><span class="co">#&gt;  [9] rmarkdown_2.31    lifecycle_1.0.5   cli_3.6.6         sass_0.4.10      </span></span>
-<span><span class="co">#&gt; [13] pkgdown_2.2.0     textshaping_1.0.5 jquerylib_0.1.4   systemfonts_1.3.2</span></span>
-<span><span class="co">#&gt; [17] compiler_4.6.0    tools_4.6.0       ragg_1.5.2        bslib_0.10.0     </span></span>
-<span><span class="co">#&gt; [21] evaluate_1.0.5    Rcpp_1.1.1-1.1    yaml_2.3.12       otel_0.2.0       </span></span>
-<span><span class="co">#&gt; [25] jsonlite_2.0.0    rlang_1.2.0       fs_2.1.0          htmlwidgets_1.6.4</span></span>
-<span><span class="co">#&gt; [29] MASS_7.3-65</span></span></code></pre></div>
+<span><span class="co">#&gt;  [1] jsonlite_2.0.0    compiler_4.6.0    Rcpp_1.1.1-1.1    xml2_1.5.2       </span></span>
+<span><span class="co">#&gt;  [5] jquerylib_0.1.4   textshaping_1.0.5 systemfonts_1.3.2 yaml_2.3.12      </span></span>
+<span><span class="co">#&gt;  [9] fastmap_1.2.0     R6_2.6.1          curl_7.1.0        httr2_1.2.2      </span></span>
+<span><span class="co">#&gt; [13] knitr_1.51        htmlwidgets_1.6.4 MASS_7.3-65       tibble_3.3.1     </span></span>
+<span><span class="co">#&gt; [17] desc_1.4.3        bslib_0.10.0      pillar_1.11.1     rlang_1.2.0      </span></span>
+<span><span class="co">#&gt; [21] cachem_1.1.0      xfun_0.57         fs_2.1.0          sass_0.4.10      </span></span>
+<span><span class="co">#&gt; [25] otel_0.2.0        memoise_2.0.1     cli_3.6.6         pkgdown_2.2.0    </span></span>
+<span><span class="co">#&gt; [29] withr_3.0.2       magrittr_2.0.5    digest_0.6.39     rstudioapi_0.18.0</span></span>
+<span><span class="co">#&gt; [33] remotes_2.5.0     rappdirs_0.3.4    lifecycle_1.0.5   vctrs_0.7.3      </span></span>
+<span><span class="co">#&gt; [37] downlit_0.4.5     evaluate_1.0.5    glue_1.8.1        whisker_0.4.1    </span></span>
+<span><span class="co">#&gt; [41] ragg_1.5.2        fansi_1.0.7       rmarkdown_2.31    purrr_1.2.2      </span></span>
+<span><span class="co">#&gt; [45] tools_4.6.0       pkgconfig_2.0.3   htmltools_0.5.9</span></span></code></pre></div>
 <p>The included WDI data retain their original source attribution and
 frozen preparation constants; see <code><a href="../reference/wdi_lhwr.html">?wdi_lhwr</a></code> and
 <code>inst/NOTICE</code> in the source. Large raw datasets and
@@ -1408,15 +1411,18 @@ workflows should use the documented LHWR and LHWPR interfaces.</p>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Use <code>citation("LHWL")</code> for the software record. LHWR is
-the primary methodological foundation; users of a subsequently published
-extension should additionally cite that extension. This candidate
-deliberately contains no unverified arXiv identifiers or manuscript
-publication claims.</p>
+<p>Use <code>citation("LHWL")</code> for the software and methods
+references. The Gaussian LHWR paper does not establish guarantees for
+binomial or penalized fits.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-LHWL" class="csl-entry">
-Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026. <em>LHWL: Lorentz
-Hyperbolic Weighted Learning</em>. <a href="https://github.com/byuzbasi/LHWL" class="external-link">https://github.com/byuzbasi/LHWL</a>.
+Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026a. <em>LHWL:
+Lorentz Hyperbolic Weighted Learning</em>. <a href="https://github.com/byuzbasi/LHWL" class="external-link">https://github.com/byuzbasi/LHWL</a>.
+</div>
+<div id="ref-YuzbasiLHWR2026" class="csl-entry">
+Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026b. <em>Lorentz
+Hyperbolic Weighted Regression: Theory for Fixed and Estimated
+Representations</em>. <a href="https://arxiv.org/abs/2609.22985" class="external-link">https://arxiv.org/abs/2609.22985</a>.
 </div>
 </div>
 </div>

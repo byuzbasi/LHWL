@@ -21,3 +21,15 @@ keywords:
   - Lorentz model
   - penalized regression
   - variable selection
+references:
+  - type: generic
+    title: 'Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated
+      Representations'
+    authors:
+      - family-names: Yüzbaşı
+        given-names: Bahadır
+      - family-names: Küçükarslan Yüzbaşı
+        given-names: Zühal
+    year: 2026
+    url: https://arxiv.org/abs/2609.22985
+    notes: arXiv:2609.22985. Accepted pending minor revisions at The American Statistician

@@ -1,15 +1,15 @@
 # LHWL <img src="man/figures/logo.svg" align="right" width="120" alt="LHWL conceptual hyperbolic neighbourhood logo" />
 
-[Documentation](https://byuzbasi.github.io/LHWL/) · [Get started](https://byuzbasi.github.io/LHWL/articles/lorentz-hgwr-introduction.html) · [Lasso guide](https://byuzbasi.github.io/LHWL/articles/lhwpr-lasso.html) · [Reference](https://byuzbasi.github.io/LHWL/reference/index.html)
+`LHWL` fits local regressions when neighbours are defined by a hyperbolic
+representation rather than a geographic map. Responses and predictors stay
+in their original model; distances between represented observations determine
+the weights of each local fit.
 
-![LHWL: local learning through a Lorentz-hyperbolic representation](man/figures/banner.svg)
+**Methods paper** · *Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated Representations*  
+Bahadır Yüzbaşı and Zühal Küçükarslan Yüzbaşı  
+**Accepted pending minor revisions** at *The American Statistician*. [Read the preprint on arXiv](https://arxiv.org/abs/2609.22985).
 
-*Conceptual geometry illustration, not an estimated coefficient surface.*
-
-`LHWL` provides local regression over representations on the Lorentz model of
-two-dimensional hyperbolic space. Responses and predictors remain ordinary
-real-valued variables; Lorentz-hyperbolic distance determines which
-observations form each local neighbourhood.
+[Run the WDI example](#a-reproducible-lhwr-example) · [Documentation](https://byuzbasi.github.io/LHWL/) · [Function reference](https://byuzbasi.github.io/LHWL/reference/index.html)
 
 The package contains two regression modules:
 
@@ -55,6 +55,14 @@ is the response; unemployment and internet use are predictors. Standardized
 log GDP per capita and trade openness define the supplied economic
 representation and are not additional regressors.
 
+<img src="man/figures/wdi-economic-peers.png" width="480" alt="Poincaré disk of 141 countries. Luxembourg and the Central African Republic lie on opposite sides of the income dimension; Gabon is near the center. Color shows observed GDP growth." />
+
+Each dot is a country. Moving from the Central African Republic (CAF) to
+Luxembourg (LUX) spans the range of the income feature; Gabon (GAB) is closest
+to the center. Color shows observed growth, not a fitted value. Growth was
+not used to place or label countries. The plotting script is
+`tools/render_wdi_showcase.R`.
+
 ```r
 library(LHWL)
 
@@ -98,6 +106,8 @@ during data preparation. The documentation for `wdi_lhwr` records those
 constants and the source-license information.
 
 ## Constructing a representation
+
+![Conceptual illustration of Lorentz and disk representations, not fitted data](man/figures/banner.svg)
 
 For a scientifically meaningful two-component feature map, construct valid
 Lorentz-model coordinates with:
@@ -294,8 +304,7 @@ output, equations, and graphics:
   `vignette("lhwpr-lasso", package = "LHWL")`.
 
 The same R Markdown sources produce installed-package vignettes and the
-locally built `pkgdown` documentation. A public documentation URL will be
-added when hosting is confirmed. See [DOCUMENTATION.md](DOCUMENTATION.md)
+public [package documentation](https://byuzbasi.github.io/LHWL/). See [DOCUMENTATION.md](DOCUMENTATION.md)
 for local rebuilding and the publication-update checklist.
 The source files remain under `vignettes/`; the web documentation also
 links all four rendered guides through its Get started and Articles menus.
@@ -310,7 +319,8 @@ settings, and a small synthetic example. Do not upload confidential data.
 Commons Attribution 4.0 International license. See `?wdi_lhwr` and the package
 `NOTICE` file for attribution and transformation details.
 
-Use `citation("LHWL")` for the package citation. LHWL is distributed under
+Use `citation("LHWL")` for the software and Gaussian LHWR methods references.
+The paper link below identifies the preprint, not a journal DOI. LHWL is distributed under
 GPL (>= 3).
 
 <!-- LHWL-REFERENCES:START -->
@@ -321,5 +331,9 @@ GPL (>= 3).
 - Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). _LHWL: Lorentz Hyperbolic
 Weighted Learning_. R package version 0.3.1,
 <https://github.com/byuzbasi/LHWL>.
+- Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). “Lorentz Hyperbolic Weighted
+Regression: Theory for Fixed and Estimated Representations.”
+arXiv:2609.22985. Accepted pending minor revisions at The American
+Statistician, <https://arxiv.org/abs/2609.22985>.
 
 <!-- LHWL-REFERENCES:END -->

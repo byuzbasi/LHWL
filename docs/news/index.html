@@ -44,10 +44,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="lhwl-031">LHWL 0.3.1<a class="anchor" aria-label="anchor" href="#lhwl-031"></a></h2>
-<ul><li><p>Fixed Moran and LISA diagnostics with Gaussian or exponential kernels: adaptive kNN radii still set bandwidths, but stored neighbour lists no longer truncate noncompact kernel tails. These diagnostics now use full distance matrices. Added cached/full/explicit-weight parity tests, including permutation inference. Bisquare diagnostics and model estimation are unchanged.</p></li>
+<ul><li><p>Added the Gaussian LHWR methods preprint to the citation records and a reproducible economic-peer map to the WDI example. No estimator changed.</p></li>
+<li><p>Fixed Moran and LISA diagnostics with Gaussian or exponential kernels: adaptive kNN radii still set bandwidths, but stored neighbour lists no longer truncate noncompact kernel tails. These diagnostics now use full distance matrices. Added cached/full/explicit-weight parity tests, including permutation inference. Bisquare diagnostics and model estimation are unchanged.</p></li>
 <li><p>Added executable LHWR companions for kernels, bandwidth selection, F1–F3 and Moran/LISA diagnostics, and manuscript-style graphics/export. Documented supported engine combinations, raw versus adjusted classes, plotting transformations, and diagnostic-weight cache behavior. This documentation revision does not change an estimator or historical run.</p></li>
 <li><p>Expanded the introduction and Lasso vignettes into linked, executable tutorials with quick-start examples, interpreted graphics, numerical safeguards and explicit scope limits.</p></li>
-<li><p>Added local pkgdown navigation and a shared citation-maintenance workflow. Public manuscript identifiers and hosting remain pending; no publication or deployment is performed by the documentation tools.</p></li>
+<li><p>Added local pkgdown navigation and a shared citation-maintenance workflow. The documentation tools build the site locally; they do not publish or deploy it.</p></li>
 <li><p>Synchronized the release candidate with the corrected Tangent-E prediction distances. Direct, scaled coordinate differences preserve exact zero distances for identical locations without rounding nearby distinct points to zero. Added calibration, duplicate, reordered-row, and batch tests.</p></li>
 <li><p>Made the near-coincident-point test’s absolute error bound explicit; this changes the test assertion only, not a distance or estimation tolerance.</p></li>
 <li><p>Expanded the geometry, reference-center, prediction, conditional-validation, tuning, and inference documentation without changing estimation settings.</p></li>

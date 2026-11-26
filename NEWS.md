@@ -1,5 +1,8 @@
 # LHWL 0.3.1
 
+- Added the Gaussian LHWR methods preprint to the citation records and a
+  reproducible economic-peer map to the WDI example. No estimator changed.
+
 - Fixed Moran and LISA diagnostics with Gaussian or exponential kernels:
   adaptive kNN radii still set bandwidths, but stored neighbour lists no longer
   truncate noncompact kernel tails. These diagnostics now use full distance
@@ -16,8 +19,7 @@
   tutorials with quick-start examples, interpreted graphics, numerical
   safeguards and explicit scope limits.
 - Added local pkgdown navigation and a shared citation-maintenance workflow.
-  Public manuscript identifiers and hosting remain pending; no publication
-  or deployment is performed by the documentation tools.
+  The documentation tools build the site locally; they do not publish or deploy it.
 
 - Synchronized the release candidate with the corrected Tangent-E prediction
   distances. Direct, scaled coordinate differences preserve exact zero

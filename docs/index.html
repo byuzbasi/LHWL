@@ -74,12 +74,10 @@
 <img src="logo.svg" class="logo" alt=""><h1 id="lhwl-">LHWL <a class="anchor" aria-label="anchor" href="#lhwl-"></a>
 </h1>
 </div>
-<p><a href="https://byuzbasi.github.io/LHWL/">Documentation</a> · <a href="https://byuzbasi.github.io/LHWL/articles/lorentz-hgwr-introduction.html">Get started</a> · <a href="https://byuzbasi.github.io/LHWL/articles/lhwpr-lasso.html">Lasso guide</a> · <a href="https://byuzbasi.github.io/LHWL/reference/index.html">Reference</a></p>
-<div class="float">
-<img src="reference/figures/banner.svg" alt="LHWL: local learning through a Lorentz-hyperbolic representation"><div class="figcaption">LHWL: local learning through a Lorentz-hyperbolic representation</div>
-</div>
-<p><em>Conceptual geometry illustration, not an estimated coefficient surface.</em></p>
-<p><code>LHWL</code> provides local regression over representations on the Lorentz model of two-dimensional hyperbolic space. Responses and predictors remain ordinary real-valued variables; Lorentz-hyperbolic distance determines which observations form each local neighbourhood.</p>
+<p><code>LHWL</code> fits local regressions when neighbours are defined by a hyperbolic representation rather than a geographic map. Responses and predictors stay in their original model; distances between represented observations determine the weights of each local fit.</p>
+<p><strong>Methods paper</strong> · <em>Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated Representations</em><br>
+Bahadır Yüzbaşı and Zühal Küçükarslan Yüzbaşı<br><strong>Accepted pending minor revisions</strong> at <em>The American Statistician</em>. <a href="https://arxiv.org/abs/2609.22985" class="external-link">Read the preprint on arXiv</a>.</p>
+<p><a href="#a-reproducible-lhwr-example">Run the WDI example</a> · <a href="https://byuzbasi.github.io/LHWL/">Documentation</a> · <a href="https://byuzbasi.github.io/LHWL/reference/index.html">Function reference</a></p>
 <p>The package contains two regression modules:</p>
 <ul>
 <li>Lorentz Hyperbolic Weighted Regression (LHWR), implemented by <code><a href="reference/lhwr.html">lhwr()</a></code>, for unpenalized Gaussian and binomial local regression.</li>
@@ -101,8 +99,10 @@
 <h2 id="a-reproducible-lhwr-example">A reproducible LHWR example<a class="anchor" aria-label="anchor" href="#a-reproducible-lhwr-example"></a>
 </h2>
 <p>The included <code>wdi_lhwr</code> data contain World Bank World Development Indicators for 2010–2024. The following example uses the complete 2024 sample. GDP growth is the response; unemployment and internet use are predictors. Standardized log GDP per capita and trade openness define the supplied economic representation and are not additional regressors.</p>
+<p><img src="reference/figures/wdi-economic-peers.png" width="480" alt="Poincaré disk of 141 countries. Luxembourg and the Central African Republic lie on opposite sides of the income dimension; Gabon is near the center. Color shows observed GDP growth."></p>
+<p>Each dot is a country. Moving from the Central African Republic (CAF) to Luxembourg (LUX) spans the range of the income feature; Gabon (GAB) is closest to the center. Color shows observed growth, not a fitted value. Growth was not used to place or label countries. The plotting script is <code>tools/render_wdi_showcase.R</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://byuzbasi.github.io/LHWL/">LHWL</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/byuzbasi/LHWL" class="external-link">LHWL</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"wdi_lhwr"</span><span class="op">)</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">wdi_lhwr</span>, <span class="va">year</span> <span class="op">==</span> <span class="fl">2024</span><span class="op">)</span></span>
@@ -142,6 +142,9 @@
 <div class="section level2">
 <h2 id="constructing-a-representation">Constructing a representation<a class="anchor" aria-label="anchor" href="#constructing-a-representation"></a>
 </h2>
+<div class="float">
+<img src="reference/figures/banner.svg" alt="Conceptual illustration of Lorentz and disk representations, not fitted data"><div class="figcaption">Conceptual illustration of Lorentz and disk representations, not fitted data</div>
+</div>
 <p>For a scientifically meaningful two-component feature map, construct valid Lorentz-model coordinates with:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -282,14 +285,14 @@
 <li>Visualizing and Reporting LHWR Results: geometry, paired coefficient and significance maps, uncertainty, calibration, LISA, network overlays and safe PDF/PNG export. Open with <code><a href="articles/lhwr-graphics.html">vignette("lhwr-graphics", package = "LHWL")</a></code>.</li>
 <li>Joint Tuning and Focal Selection with LHWPR-Lasso: regularization paths, joint tuning, numerical certificates and selection maps. Open with <code><a href="articles/lhwpr-lasso.html">vignette("lhwpr-lasso", package = "LHWL")</a></code>.</li>
 </ul>
-<p>The same R Markdown sources produce installed-package vignettes and the locally built <code>pkgdown</code> documentation. A public documentation URL will be added when hosting is confirmed. See <a href="DOCUMENTATION.html">DOCUMENTATION.md</a> for local rebuilding and the publication-update checklist. The source files remain under <code>vignettes/</code>; the web documentation also links all four rendered guides through its Get started and Articles menus.</p>
+<p>The same R Markdown sources produce installed-package vignettes and the public <a href="https://byuzbasi.github.io/LHWL/">package documentation</a>. See <a href="DOCUMENTATION.html">DOCUMENTATION.md</a> for local rebuilding and the publication-update checklist. The source files remain under <code>vignettes/</code>; the web documentation also links all four rendered guides through its Get started and Articles menus.</p>
 <p>Report reproducible software problems through the repository’s issue tracker. Include <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code>, the package version, the relevant tuning/geometry settings, and a small synthetic example. Do not upload confidential data.</p>
 </div>
 <div class="section level2">
 <h2 id="data-provenance-citation-and-license">Data provenance, citation, and license<a class="anchor" aria-label="anchor" href="#data-provenance-citation-and-license"></a>
 </h2>
 <p><code>wdi_lhwr</code> contains derived World Bank WDI data distributed under the Creative Commons Attribution 4.0 International license. See <code><a href="reference/wdi_lhwr.html">?wdi_lhwr</a></code> and the package <code>NOTICE</code> file for attribution and transformation details.</p>
-<p>Use <code>citation("LHWL")</code> for the package citation. LHWL is distributed under GPL (&gt;= 3).</p>
+<p>Use <code>citation("LHWL")</code> for the software and Gaussian LHWR methods references. The paper link below identifies the preprint, not a journal DOI. LHWL is distributed under GPL (&gt;= 3).</p>
 <!-- LHWL-REFERENCES:START -->
 <!-- Generated from inst/CITATION by tools/update_documentation.R. -->
 <div class="section level3">
@@ -297,6 +300,7 @@
 </h3>
 <ul>
 <li>Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). <em>LHWL: Lorentz Hyperbolic Weighted Learning</em>. R package version 0.3.1, <a href="https://github.com/byuzbasi/LHWL" class="external-link uri">https://github.com/byuzbasi/LHWL</a>.</li>
+<li>Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). “Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated Representations.” arXiv:2609.22985. Accepted pending minor revisions at The American Statistician, <a href="https://arxiv.org/abs/2609.22985" class="external-link uri">https://arxiv.org/abs/2609.22985</a>.</li>
 </ul>
 <!-- LHWL-REFERENCES:END -->
 </div>

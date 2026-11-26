@@ -13,10 +13,10 @@ unpenalized foundation. Lorentz Hyperbolic Weighted Penalized Regression
 (LHWPR) adds regularization and focal variable selection. This guide
 starts with LHWR; the companion [LHWPR-Lasso
 tutorial](https://byuzbasi.github.io/LHWL/articles/lhwpr-lasso.md)
-develops the sparse extension. The package’s software citation is
-Yüzbaşı and Küçükarslan Yüzbaşı ([2026](#ref-LHWL)). Manuscript
-identifiers will be added after the corresponding public records are
-available.
+develops the sparse extension. Cite Yüzbaşı and Küçükarslan Yüzbaşı
+([2026a](#ref-LHWL)) for the software and Yüzbaşı and Küçükarslan
+Yüzbaşı ([2026b](#ref-YuzbasiLHWR2026)) for the Gaussian LHWR method and
+its theory for fixed and estimated representations.
 
 Two LHWR companions develop the research workflow in detail: [kernels,
 bandwidth selection and
@@ -610,7 +610,7 @@ fit
 #> x1         0.04382  0.85184  1.02923  1.11271  1.34881 2.163
 #> x2        -1.96836 -1.26490 -1.07160 -1.02508 -0.72852 0.347
 #> 
-#> Elapsed: 0.00674891 seconds
+#> Elapsed: 0.00449491 seconds
 #> ------------------------------------------------------------------------
 summary(fit)
 #> Summary of LHWR
@@ -1131,14 +1131,18 @@ sessionInfo()
 #> [1] LHWL_0.3.1
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] digest_0.6.39     desc_1.4.3        R6_2.6.1          fastmap_1.2.0    
-#>  [5] xfun_0.57         cachem_1.1.0      knitr_1.51        htmltools_0.5.9  
-#>  [9] rmarkdown_2.31    lifecycle_1.0.5   cli_3.6.6         sass_0.4.10      
-#> [13] pkgdown_2.2.0     textshaping_1.0.5 jquerylib_0.1.4   systemfonts_1.3.2
-#> [17] compiler_4.6.0    tools_4.6.0       ragg_1.5.2        bslib_0.10.0     
-#> [21] evaluate_1.0.5    Rcpp_1.1.1-1.1    yaml_2.3.12       otel_0.2.0       
-#> [25] jsonlite_2.0.0    rlang_1.2.0       fs_2.1.0          htmlwidgets_1.6.4
-#> [29] MASS_7.3-65
+#>  [1] jsonlite_2.0.0    compiler_4.6.0    Rcpp_1.1.1-1.1    xml2_1.5.2       
+#>  [5] jquerylib_0.1.4   textshaping_1.0.5 systemfonts_1.3.2 yaml_2.3.12      
+#>  [9] fastmap_1.2.0     R6_2.6.1          curl_7.1.0        httr2_1.2.2      
+#> [13] knitr_1.51        htmlwidgets_1.6.4 MASS_7.3-65       tibble_3.3.1     
+#> [17] desc_1.4.3        bslib_0.10.0      pillar_1.11.1     rlang_1.2.0      
+#> [21] cachem_1.1.0      xfun_0.57         fs_2.1.0          sass_0.4.10      
+#> [25] otel_0.2.0        memoise_2.0.1     cli_3.6.6         pkgdown_2.2.0    
+#> [29] withr_3.0.2       magrittr_2.0.5    digest_0.6.39     rstudioapi_0.18.0
+#> [33] remotes_2.5.0     rappdirs_0.3.4    lifecycle_1.0.5   vctrs_0.7.3      
+#> [37] downlit_0.4.5     evaluate_1.0.5    glue_1.8.1        whisker_0.4.1    
+#> [41] ragg_1.5.2        fansi_1.0.7       rmarkdown_2.31    purrr_1.2.2      
+#> [45] tools_4.6.0       pkgconfig_2.0.3   htmltools_0.5.9
 ```
 
 The included WDI data retain their original source attribution and
@@ -1151,11 +1155,13 @@ documented LHWR and LHWPR interfaces.
 
 ## References
 
-Use `citation("LHWL")` for the software record. LHWR is the primary
-methodological foundation; users of a subsequently published extension
-should additionally cite that extension. This candidate deliberately
-contains no unverified arXiv identifiers or manuscript publication
-claims.
+Use `citation("LHWL")` for the software and methods references. The
+Gaussian LHWR paper does not establish guarantees for binomial or
+penalized fits.
 
-Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026. *LHWL: Lorentz
+Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026a. *LHWL: Lorentz
 Hyperbolic Weighted Learning*. <https://github.com/byuzbasi/LHWL>.
+
+Yüzbaşı, Bahadır, and Zühal Küçükarslan Yüzbaşı. 2026b. *Lorentz
+Hyperbolic Weighted Regression: Theory for Fixed and Estimated
+Representations*. <https://arxiv.org/abs/2609.22985>.

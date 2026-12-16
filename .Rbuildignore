@@ -27,3 +27,4 @@
 ^DOCUMENTATION[.]md$
 ^tools/(update_documentation|build_documentation)[.]R$
 ^pkgdown$
+^replication($|/)

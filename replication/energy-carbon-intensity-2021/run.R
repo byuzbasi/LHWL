@@ -2,6 +2,8 @@
 # From this directory: Rscript --vanilla run.R [new_output_directory] [--figures]
 # Input and design checks only: Rscript --vanilla run.R --check
 # Output: tables in a new directory (default: results). Use --figures for seven EPS files.
+# rank_counts.tsv gives each rank separately. country_gaps.tsv reports all 128
+# economies. higher_all_75.tsv lists the economies above GWR at all 16 LHWR ranks.
 # No downloads. The optional EPS figures also require maps (reference version 3.4.3).
 # Reference environment: R 4.6.0, LHWL 0.3.0, GWmodel 2.4-1, sp 2.2-1, digest 0.6.39.
 #
@@ -393,6 +395,41 @@ uncertainty <- function(d, design, distances, results, diagnostics) {
        bandwidth = bands, checks = data.frame(check = names(check$errors), maximum = unname(check$errors)))
 }
 
+# Compare each unrounded LHWR slope with the same country's selected GWR slope.
+# Rows are economies and columns are eligible LHWR neighbor ranks.
+compare_ranks <- function(country, bands, retention) {
+  id <- country$iso3
+  k <- retention$k
+  stopifnot(length(id) == 128L, length(k) == 16L, !anyDuplicated(id),
+            !anyDuplicated(k), all(diff(k)>0), nrow(bands)==length(id)*length(k),
+            !anyDuplicated(bands[c("iso3","k")]), all(bands$selected == (bands$k==77)),
+            all(country$gwr71 < 0), all(is.finite(bands$slope)))
+  h <- matrix(NA_real_, length(id), length(k), dimnames=list(id,k))
+  ix <- cbind(match(bands$iso3,id),match(bands$k,k))
+  stopifnot(!anyNA(ix))
+  h[ix] <- bands$slope
+  diff <- sweep(h, 1, country$gwr71, "-")
+  common <- rowSums(diff > 0) == ncol(diff)
+  original <- h[,"77"] > 0
+  stopifnot(!anyNA(h), !any(diff==0), !any(h==0),
+            max(abs(h[,"77"]-country$lhwr77))<1e-10,
+            all(original==country$original_30),
+            all(colSums(h[original,]>0)==retention$retained),
+            all(colSums(h[!original,]>0)==retention$entrants),
+            all(colSums(h>0)==retention$total_opposite))
+  by_country <- data.frame(iso3=id, country=country$country, opposite_at_77=original,
+                           ranks_higher=rowSums(diff>0), min_gap=apply(diff,1,min),
+                           max_gap=apply(diff,1,max), higher_all_16=common)
+  by_rank <- data.frame(k=k, higher=colSums(diff>0), opposite=colSums(h>0),
+                        retained=retention$retained, entrants=retention$entrants,
+                        median_gap=apply(diff,2,median))
+  stopifnot(sum(common)==75L, sum(common & original)==29L,
+            sum(common & !original)==46L, all(common==(by_country$min_gap>0)),
+            all(by_rank$higher[match(c(71,77,96,126),k)] == c(114,112,105,77)),
+            all(by_rank$opposite[k>=96]==0))
+  list(rank_counts=by_rank, country_gaps=by_country)
+}
+
 country_results <- function(d, results, diagnostics, uncertainty) {
   n <- nrow(d)
   iso <- d$iso3
@@ -469,7 +506,9 @@ country_results <- function(d, results, diagnostics, uncertainty) {
             sum(country$positive_both_neighbors[base]) == 20L,
             sum(country$lhwr77 * country$tangent77 < 0) == 5L,
             round(median(country$lhwr96[base] - country$gwr71[base]), 4) == 0.0257)
-  list(country = country, retention = retention, groups = groups)
+  comp <- compare_ranks(country, bands, retention)
+  members <- comp$country_gaps[comp$country_gaps$higher_all_16, ]
+  c(list(country = country, retention = retention, groups = groups, higher_all_75 = members), comp)
 }
 
 # Optional figures. Panel coordinates refer to the 2021 cross section.
@@ -815,59 +854,91 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     mark(233,763,"One paired SE at the smallest and largest residual scales",8.4)
   }
   heat_plot <- function() {
-    v <- valid[valid$geometry=="lorentz",]
-    gap <- v$AICc-min(v$AICc)
-    center <- 169+(0:15)*33.8
-    selected <- which(v$k==opt["lorentz"])
-    mark_x <- center[selected]
-    heading(4,15,"A","Bandwidth selection across 128 economies")
-    mark(714,15,"LHWR",10,sea,TRUE,1)
-    boxfill(mark_x-16.9,42,mark_x+16.9,185,mint)
-    sy <- function(t) plane(t,0,30,173,47)
-    for(y in c(0,10,20,30)) {
-      rule(152,sy(y),694,sy(y),gridcol,.8)
-      mark(142,sy(y),y,8.3,ink,FALSE,1)
+    comp <- summaries
+    z <- comp$rank_counts
+    nr <- sum(comp$country_gaps$higher_all_16)
+    xx <- 169 + (seq_len(nrow(z))-1)*33.8
+    selected <- xx[z$k == 77]
+    mark_col <- function(top, bottom, fill, border=NA) {
+      boxfill(selected-16.9,top,selected+16.9,bottom,fill,border,1.3)
     }
-    mark(4,94,"AICc above",9.3,ink,TRUE)
-    mark(4,112,"the minimum",9.3,ink,TRUE)
-    lines(center,sy(gap),col=sea,lwd=1.9)
-    dot(center,sy(gap),"white",sea,.86,21,1.4)
-    dot(mark_x,173,sea,"white",1.4,23)
-    leader(mark_x,168,mark_x-20,95,"Selected k = 77",sea,1)
-    leader(center[selected+1],sy(gap[selected+1]),center[selected+1]+14,116,
-           sprintf("k = 84   (+%.2f)",gap[selected+1]),ink)
-    mark(center,196,v$k,8.5,ink,TRUE,.5)
-    mark(4,196,"Neighbor rank k",8.7,muted)
-    stopifnot(identical(retention$k,v$k))
-    for(h in 1:2) {
-      yy <- c(219,240)[h]
-      col <- c(sea,ink)[h]
-      boxfill(4,yy-10,709,yy+10,c(mint,paper)[h])
-      mark(9,yy,c("Positive among 30","Positive among 98")[h],8.4,col,TRUE)
-      mark(center,yy,if(h==1) retention$retained else retention$entrants,9,col,TRUE,.5)
+    # The two lines count countries separately at each rank. The dashed
+    # reference counts the intersection of the sets on the upper line.
+    heading(4,14,"A","All 128 economies")
+    mark(715,14,"GWR fixed at k = 71",9.7,ink,TRUE,1)
+    sy <- function(v) plane(v,0,128,188,54)
+    mark_col(32,230,mint)
+    for (v in c(0,32,64,96,128)) {
+      rule(152,sy(v),694,sy(v),gridcol,.7)
+      mark(141,sy(v),v,8.5,muted,FALSE,1)
     }
-    boxfill(mark_x-17,207,mark_x+17,251,NA,ink,1.4)
-    heading(4,274,"B","Renewable slopes in the 30 economies with opposite signs at k = 77")
+    rule(152,sy(nr),694,sy(nr),purple,1.25,2)
+    mark(8,sy(nr)-12,nr,21,purple,TRUE)
+    mark(8,sy(nr)+9,"above GWR at",9,purple,TRUE)
+    mark(8,sy(nr)+23,"all 16 ranks",9,purple,TRUE)
+    mark(8,52,"Economies",9,ink,TRUE)
+    lines(xx,sy(z$higher),col=sea,lwd=2.1)
+    dot(xx,sy(z$higher),sea,"white",1.03,21,.85)
+    boxfill(xx-11,sy(z$higher)-17,xx+11,sy(z$higher)-7,ifelse(xx==selected,mint,"white"))
+    mark(xx,sy(z$higher)-12,z$higher,9.1,sea,TRUE,.5)
+    lines(xx,sy(z$opposite),col=rust,lwd=1.9)
+    dot(xx,sy(z$opposite),"white",rust,.92,22,1.4)
+    boxfill(xx-8,sy(z$opposite)+7,xx+8,sy(z$opposite)+17,ifelse(xx==selected,mint,"white"))
+    mark(xx,sy(z$opposite)+12,z$opposite,9.1,rust,TRUE,.5)
+    dot(229,14,sea,"white",1.03,21,.85)
+    mark(240,14,"LHWR slope above GWR",9.2,sea,TRUE)
+    dot(422,14,"white",rust,.92,22,1.4)
+    mark(434,14,"Opposite signs",9.2,rust,TRUE)
+    mark(5,221,"LHWR rank k",9.1,ink,TRUE)
+    mark(xx,221,z$k,9.1,ink,TRUE,.5)
+    rule(4,234,713,234,gridcol,1)
+    heading(4,253,"B","Bandwidth selection and positive LHWR slopes")
+    g <- retention$delta_aicc
+    yy <- function(v) plane(v,0,30,328,268)
+    mark_col(267,337,mint)
+    for (v in c(0,15,30)) {
+      rule(152,yy(v),694,yy(v),gridcol,.7)
+      mark(141,yy(v),v,8.4,muted,FALSE,1)
+    }
+    mark(5,290,"AICc above",9,ink,TRUE)
+    mark(5,305,"the minimum",9,ink,TRUE)
+    lines(xx,yy(g),col=ink,lwd=1.8)
+    dot(xx,yy(g),"white",ink,.80,21,1.35)
+    dot(selected,328,sea,"white",1.35,23)
+    leader(selected,322,selected-15,279,"Selected k = 77",sea,1)
+    leader(xx[z$k==84],yy(g[z$k==84])-4,xx[z$k==84]+16,288,
+           sprintf("k = 84  (+%.2f)",g[z$k==84]),ink)
+    for (j in 1:2) {
+      y <- c(351,371)[j]
+      boxfill(4,y-9.7,709,y+9.7,c(sand,paper)[j])
+      mark(9,y,c("Positive among 30","Positive among 98")[j],8.7,ink,TRUE)
+      mark(xx,y,if(j==1) z$retained else z$entrants,9,ink,TRUE,.5)
+    }
+    mark_col(341,381,NA,ink)
+    mark(5,398,"LHWR rank k",9.1,ink,TRUE)
+    mark(xx,398,z$k,9.1,ink,TRUE,.5)
+    heading(4,425,"C","LHWR slopes for the 30 economies with opposite signs at k = 77")
     lim <- c(-.04,.04)
-    for(j in 1:30) {
-      z <- cases[j,]
-      rows <- bands[bands$iso3==z$iso3,]
-      stopifnot(identical(rows$k,v$k),all(abs(rows$slope)<lim[2]))
-      y <- 305+(j-1)*15.4
-      nm <- switch(z$iso3,"EGY"="Egypt","BIH"="Bosnia & Herzegovina",z$country)
-      mark(5,y,nm,8.0,if(z$lhwr84>0)sea else ink,z$lhwr84>0)
-      boxfill(center-16.45,y-7.3,center+16.45,y+7.3,ramp(rows$slope,lim))
-      for(t in seq_along(center)) {
-        col <- if(abs(rows$slope[t])>.021) "white" else ink
-        rule(center[t]-3.5,y,center[t]+3.5,y,col,1.28)
-        if(rows$slope[t]>0)rule(center[t],y-3.5,center[t],y+3.5,col,1.28)
+    for (j in seq_len(nrow(cases))) {
+      site <- cases[j,]
+      rows <- bands[bands$iso3==site$iso3,]
+      rows <- rows[match(z$k,rows$k),]
+      stopifnot(all(rows$k==z$k),all(abs(rows$slope)<lim[2]))
+      y <- 453+(j-1)*14.35
+      nm <- switch(site$iso3,"EGY"="Egypt","BIH"="Bosnia & Herzegovina",site$country)
+      mark(5,y,nm,8.5,if(site$lhwr84>0)sea else ink,site$lhwr84>0)
+      boxfill(xx-16.45,y-6.87,xx+16.45,y+6.87,ramp(rows$slope,lim))
+      for (a in seq_along(xx)) {
+        col <- if(abs(rows$slope[a])>.021) "white" else ink
+        rule(xx[a]-3.5,y,xx[a]+3.5,y,col,1.28)
+        if(rows$slope[a]>0)rule(xx[a],y-3.5,xx[a],y+3.5,col,1.28)
       }
     }
-    boxfill(mark_x-17,296,mark_x+17,760,NA,ink,1.65)
-    mark(center,770,v$k,8.5,ink,TRUE,.5)
-    mark(4,770,"Neighbor rank k",8.7,muted)
-    key(167,675,782,lim,c("-.04","-.02","0","+.02","+.04"))
-    mark(4,790,"Slope per 10 pp",8.6,muted)
+    mark_col(445,877,NA,ink)
+    mark(xx,889,z$k,8.8,ink,TRUE,.5)
+    mark(5,889,"LHWR rank k",9.1,ink,TRUE)
+    key(167,675,902,lim,c("-.04","-.02","0","+.02","+.04"))
+    mark(5,912,"Slope per 10 pp",8.8,ink,TRUE)
   }
 
   # R rendering of the workflow and Oman example. The original diagram used TikZ.
@@ -928,7 +999,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
   eps(4, 388, support_plot)
   eps(5, 446, agreement)
   eps(6, 784, paired_plot)
-  eps(7, 808, heat_plot)
+  eps(7, 934, heat_plot)
 }
 
 # Entries in the coefficient files are per unit. The slope summaries and
@@ -990,6 +1061,7 @@ save_study <- function(out, figures, d, design, results, diag_info, unc, summari
   stopifnot(!file.exists(out), file.rename(work, out))
   print(results$models, row.names = FALSE, digits = 6)
   print(summaries$groups[, 1:6], row.names = FALSE, digits = 5)
+  message("LHWR slope above GWR at every eligible rank: ", nrow(summaries$higher_all_75), " of ", nrow(d))
   message("Verified ", length(files), " output files. Checksums are in SHA256SUMS.")
 }
 

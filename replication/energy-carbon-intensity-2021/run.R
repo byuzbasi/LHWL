@@ -5,6 +5,9 @@
 # rank_counts.tsv gives each rank separately. country_gaps.tsv reports all 128
 # economies. higher_all_75.tsv lists the economies above GWR at all 16 LHWR ranks.
 # No downloads. The optional EPS figures also require maps (reference version 3.4.3).
+# With pdfLaTeX (TikZ and Latin Modern), kpsewhich and Poppler pdftops,
+# Figure 1 uses the article artwork. Otherwise it uses the same data in a base R layout.
+# Ghostscript (gs), if available, embeds fonts in the R-generated EPS files.
 # Reference environment: R 4.6.0, LHWL 0.3.0, GWmodel 2.4-1, sp 2.2-1, digest 0.6.39.
 #
 # One row per economy in the complete 2021 cross section (128 of 164).
@@ -535,11 +538,24 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     path <- file.path(work, sprintf("Figure_%02d.eps", number))
     postscript(path, width = 7.2, height = height / 100, family = "Helvetica",
                paper = "special", horizontal = FALSE, onefile = FALSE, pointsize = 11)
-    on.exit(dev.off())
-    par(mar = rep(0, 4), xaxs = "i", yaxs = "i", family = "Helvetica", xpd = NA, lend = "round")
-    plot.new()
-    plot.window(c(0, 720), c(height, 0))
-    draw()
+    tryCatch({
+      par(mar = rep(0, 4), xaxs = "i", yaxs = "i", family = "Helvetica", xpd = NA, lend = "round")
+      plot.new()
+      plot.window(c(0, 720), c(height, 0))
+      draw()
+    }, finally = dev.off())
+    # Match the manuscript's EPS font embedding where Ghostscript is available.
+    if (nzchar(Sys.which("gs"))) {
+      embedded <- tempfile(fileext = ".eps")
+      args <- c("-q", "-dBATCH", "-dNOPAUSE", "-dSAFER", "-sDEVICE=eps2write",
+                "-dEmbedAllFonts=true", "-dSubsetFonts=true", shQuote(paste0("-sOutputFile=", embedded)),
+                "-c", shQuote("<</NeverEmbed []>> setdistillerparams"), "-f", shQuote(path))
+      if (system2("gs", args) == 0L && isTRUE(file.size(embedded) > 0)) {
+        stopifnot(file.copy(embedded, path, overwrite = TRUE))
+      } else {
+        message("Keeping standard PostScript fonts for ", basename(path))
+      }
+    }
   }
   # All panels use the same 720-unit canvas, native vector PostScript.
   ink <- "#183D51"; muted <- "#435A68"; gridcol <- "#D5DFE2"
@@ -603,7 +619,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     heading(3,13,"A","Geographic reference points")
     heading(444,13,"B","Energy profiles")
     mark(3,39,"Longitude and latitude",8.7,muted)
-    mark(444,39,"Fossil use and fuel imports",8.7,muted)
+    mark(444,39,"Fossil fuel and fuel import shares",8.7,muted)
     boxfill(4,59,425,230,"#F0F6F8")
     clip(4,425,59,230)
     for(y in c(-30,0,30,60)) rule(4,geo_y(y),425,geo_y(y),"#D3E2E8",.55)
@@ -617,8 +633,8 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     leader(p$x[oman],p$y[oman],665,216,"Oman",rust)
     dot(p$x[oman],p$y[oman],rust,"white",1.15,23,1)
     mark(6,250,"Carbon intensity",8.5,ink,TRUE)
-    mark(6,267,expression("kg CO"[2]*" per dollar"),8.3,muted)
-    key(153,410,243,c(0,1),c("0","0.25","0.50","0.75","1.00"),pal=level)
+    mark(6,267,expression("kg CO"[2]*" per 2011 international dollar"),7.9,muted)
+    key(210,466,243,c(0,1),c("0","0.25","0.50","0.75","1.00"),pal=level)
     rule(3,285,717,285,ink,1)
     heading(3,306,"C","Oman and its three leading external peers")
     mark(716,306,"Share of external weight",8.3,muted,FALSE,1)
@@ -670,7 +686,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       stopifnot(identical(a$iso3,iso),max(abs(a$estimate-vals[,j]))<1e-10)
     }
     titles <- c("Renewable share","Primary energy intensity","GDP per capita","Industry share")
-    units <- c("per 10 percentage points","per MJ / PPP dollar","per 1,000 international dollars","per 10 percentage points")
+    units <- c("per 10 percentage points","per 1 MJ / 2021 PPP dollar of GDP","per 1,000 current international dollars","per 10 percentage points")
     for(j in 1:4) {
       left <- if(j%%2==1) 4 else 369
       top <- if(j<3) 0 else 337
@@ -691,8 +707,8 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
   }
 
   support_plot <- function() {
-    heading(4,13,"A","Support for the 128 LHWR fits")
-    heading(401,13,"B","Renewable slopes and precision")
+    heading(4,13,"A","Local variation in the renewable share")
+    heading(401,13,"B","Estimated slopes and standard errors")
     mark(5,42,"Weighted SD of renewable shares (pp)",8.6,muted)
     x <- function(u) plane(u,36,54,39,369)
     y <- function(u) plane(u,7.3,27,292,63)
@@ -752,12 +768,12 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
   agreement <- function() {
     for(j in 1:2) {
       start <- if(j==1)0 else 366
-      title <- if(j==1)"Tangent plane" else "GWR"
+      title <- if(j==1)"Tangent-plane" else "GWR"
       heading(start+4,14,LETTERS[j],if(j==1)"LHWR vs. tangent plane" else "LHWR vs. GWR")
       v <- if(j==1) obs$tangent_per_10pp else obs$gwr_per_10pp
       u <- obs$lhwr_per_10pp
       dif <- sign(u)!=sign(v)
-      mark(start+344,14,paste(sum(dif),"opposite"),8.9,rust,TRUE,1)
+      mark(start+344,14,paste(sum(dif),"sign disagreements"),8.4,rust,TRUE,1)
       mark(start+7,44,paste(title,"slope"),8.7,muted)
       x <- function(t) plane(t,-.055,.015,start+49,start+336)
       y <- function(t) plane(t,-.055,.015,351,64)
@@ -802,7 +818,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     xx <- function(z)plane(z,-.055,.015,145,333)
     gx <- function(z)plane(z,0,.069,365,512)
     rx <- function(z)plane(z,0,85,553,710)
-    heading(4,14,"A","Renewable slopes")
+    heading(4,14,"A","Slopes for the renewable share")
     heading(354,14,"B","Paired difference")
     heading(540,14,"C","Renewable share")
     mark(4,43,"Economy",8.8,muted,TRUE)
@@ -845,7 +861,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     axis_x(rx(seq(0,80,20)),694,seq(0,80,20))
     mark(239,731,"Slope per 10 pp",8.7,ink,TRUE,.5)
     mark(438,731,"Difference per 10 pp",8.7,ink,TRUE,.5)
-    mark(632,731,"Final energy use (%)",8.7,ink,TRUE,.5)
+    mark(632,731,"Renewable share (%)",8.7,ink,TRUE,.5)
     boxfill(3,747,717,779,paper)
     boxfill(13,756,35,770,"#DFEEED","#8CAFAF")
     mark(43,763,"Positive at k = 84",8.2,sea,TRUE)
@@ -889,7 +905,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     mark(240,14,"LHWR slope above GWR",9.2,sea,TRUE)
     dot(422,14,"white",rust,.92,22,1.4)
     mark(434,14,"Opposite signs",9.2,rust,TRUE)
-    mark(5,221,"LHWR rank k",9.1,ink,TRUE)
+    mark(5,221,"LHWR neighbor rank k",8.1,ink,TRUE)
     mark(xx,221,z$k,9.1,ink,TRUE,.5)
     rule(4,234,713,234,gridcol,1)
     heading(4,253,"B","Bandwidth selection and positive LHWR slopes")
@@ -915,7 +931,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       mark(xx,y,if(j==1) z$retained else z$entrants,9,ink,TRUE,.5)
     }
     mark_col(341,381,NA,ink)
-    mark(5,398,"LHWR rank k",9.1,ink,TRUE)
+    mark(5,398,"LHWR neighbor rank k",8.1,ink,TRUE)
     mark(xx,398,z$k,9.1,ink,TRUE,.5)
     heading(4,425,"C","LHWR slopes for the 30 economies with opposite signs at k = 77")
     lim <- c(-.04,.04)
@@ -936,12 +952,173 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     }
     mark_col(445,877,NA,ink)
     mark(xx,889,z$k,8.8,ink,TRUE,.5)
-    mark(5,889,"LHWR rank k",9.1,ink,TRUE)
+    mark(5,889,"LHWR neighbor rank k",8.1,ink,TRUE)
     key(167,675,902,lim,c("-.04","-.02","0","+.02","+.04"))
     mark(5,912,"Slope per 10 pp",8.8,ink,TRUE)
   }
 
-  # R rendering of the workflow and Oman example. The original diagram used TikZ.
+  # Figure 1. Keep the typeset artwork inline so the CSV and this script suffice.
+  oman <- match("OMN", iso)
+  peer_names <- function(model) {
+    code <- iso[match(peers$peer[peers$model == model], d$country)]
+    labels <- c(ARE = "UAE", QAT = "Qatar", BHR = "Bahrain", EGY = "Egypt", MYS = "Malaysia")
+    stopifnot(length(code) == 3L, all(code %in% names(labels)))
+    paste(labels[code], collapse = ", ")
+  }
+  oman_row <- function(model, prefix) {
+    q <- unlist(obs[oman, paste0(prefix, c("_q25_pct", "_median_pct", "_q75_pct"))])
+    slope <- obs[[paste0(prefix, "_per_10pp")]][oman]
+    sprintf("{%s}/%g/%g/%g/{%+.4f}", peer_names(model), q[1], q[2], q[3], slope)
+  }
+  typeset_workflow <- function() {
+    if (any(!nzchar(Sys.which(c("pdflatex", "pdftops", "kpsewhich"))))) return(FALSE)
+    for (sty in c("lmodern.sty", "tikz.sty", "geometry.sty", "pgflibraryarrows.meta.code.tex")) {
+      if (system2("kpsewhich", sty, stdout = FALSE, stderr = FALSE) != 0L) return(FALSE)
+    }
+    tex <- r"---(\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz}
+\usepackage[paperwidth=156mm,paperheight=137mm,margin=0mm]{geometry}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{183D51}
+\definecolor{sea}{HTML}{00695F}
+\definecolor{ochre}{HTML}{904522}
+\definecolor{plane}{HTML}{67477A}
+\definecolor{mute}{HTML}{415565}
+\definecolor{paper}{HTML}{EFF4F7}
+\definecolor{mint}{HTML}{EBF5F1}
+\definecolor{sand}{HTML}{FCF3E7}
+\definecolor{lilac}{HTML}{F3EFF7}
+\pagestyle{empty}
+\begin{document}
+\noindent\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},x=1mm,y=-1mm,
+every node/.style={inner sep=0pt,outer sep=0pt,text=ink,font=\sffamily\fontsize{8.5}{10.5}\selectfont},
+hd/.style={font=\sffamily\bfseries\fontsize{10.5}{11.6}\selectfont,text=white,anchor=west},
+lab/.style={font=\sffamily\bfseries\fontsize{9.1}{10.5}\selectfont},
+sub/.style={font=\sffamily\fontsize{7.8}{9.4}\selectfont,text=mute},
+flow/.style={-Latex,line width=.48pt,draw=mute},line cap=round,line join=round]
+\fill[ink] (0,0) rectangle (156,9);
+\node[hd] at (3,4.5) {A\quad How energy profiles define peers};
+% Energy-system silhouettes, drawn in TikZ.
+\definecolor{aqua}{HTML}{8DD1C4}
+\definecolor{sun}{HTML}{FFC66C}
+\fill[sun] (104,4.5) circle (1.45mm);
+\foreach \u in {0,45,...,315}{\draw[sun,thin] (104,4.5)++(\u:2mm) -- ++(\u:.65mm);}
+\fill[aqua] (96,9) -- (102,7.2)--(109,8)--(121,6.8)--(132,8.1)--(141,7.3)--(141,9)--cycle;
+\foreach \x/\y/\h in {111/3.8/2.9,118/4.6/2.1,124/3.4/2.65}{
+  \draw[white,line width=.62pt] (\x,\y)--(\x,7.6);
+  \foreach \u in {90,210,330}{
+    \draw[white,line width=.68pt] (\x,\y)--++(\u:\h mm);}
+  \fill[sun] (\x,\y) circle (.44mm);}
+\foreach \x in {129,134}{
+ \filldraw[draw=white,fill=sea,line width=.34pt] (\x,7.2)--++(1.1,-3)--++(4,0)--++(-1.1,3)--cycle;
+ \draw[white,line width=.3pt] (\x+.55,5.7)--++(4,0) (\x+2,7.2)--++(1.1,-3);}
+\node[anchor=east,text=white] at (153,4.5) {2021};
+\fill[paper] (0,10) rectangle (156,23);
+\foreach \xx/\nn/\what in {12/164/initial economies,60/36/incomplete records,107/128/complete records}{
+\node[font=\sffamily\bfseries\fontsize{12}{13}\selectfont,anchor=east] at (\xx,16.5){\nn};
+\node[anchor=west] at (\xx+1.7,16.5){\what};}
+\node[font=\Large] at (48,16.5){$-$};
+\node[font=\Large] at (93.7,16.5){$=$};
+\node[anchor=west,lab] at (2,27) {Outcome};
+\node[anchor=west] at (29,27) {Territorial CO$_2$ per unit of GDP};
+\node[anchor=west,lab] at (2,32) {Regressors};
+\node[anchor=west] at (29,32) {Renewable share, primary energy intensity, GDP per capita and industry share};
+\draw[mute,thin] (16,39) -- (16,36.2) -- (114.5,36.2) -- (114.5,39);
+\draw[flow] (16,36.2)--(16,40);
+\draw[flow] (52,36.2)--(52,40);
+\draw[flow] (114.5,36.2)--(114.5,40);
+\draw[mute,thin] (78,34.5)--(78,36.2);
+\fill[paper] (0,40) rectangle (32,77);
+\fill[sand] (33,40) rectangle (71,77);
+\fill[mint] (72,40) rectangle (156,57);
+\fill[mint] (72,58) rectangle (113.5,77);
+\fill[lilac] (114.5,58) rectangle (156,77);
+\node[lab] at (16,44.5) {Global sample};
+\node[lab,text=ochre] at (52,44.5) {Location};
+\node[lab,text=sea] at (114,44.1) {Energy profile};
+% A fuel drop and an incoming shipment identify the two distance coordinates.
+\fill[sea] (81,42.5) .. controls (79.7,45.1) and (77.6,46.6) .. (77.6,48.9)
+  arc(180:360:3.4mm) .. controls (84.4,46.6) and (82.3,45.1) .. (81,42.5);
+\draw[white,line width=.65pt] (79,48.8) .. controls (79,50.1) and (80,50.7)..(81,50.7);
+\fill[sea] (142,48)--(153,48)--(151.3,50.4)--(143.5,50.4)--cycle;
+\draw[sea,line width=.55pt] (143.8,48) rectangle (146.4,45.3) (143.8,45.3)--(143.8,43.7)
+(147.3,48) rectangle (149.4,46) (149.8,48) rectangle (151.9,46);
+\draw[sea,thin] (142,51.4)--(144,51)--(146,51.4)--(148,51)--(150,51.4)--(152,51);
+\draw[-Latex,sea,semithick] (152,43.5)--(147.6,43.5);
+\node at (114,49.2) {FOSSIL and EIMP define profile distances};
+\node[sub] at (114,54) {Both shares standardized over 128 economies};
+% Schematic equal weights and geographic coordinates.
+\foreach \x in {10,14,18,22}{\draw[ink,line width=1.6pt] (\x,56)--(\x,50);}
+\draw[ink] (7.6,56.5)--(24.4,56.5);
+\draw[ochre] (52,52.8) circle (4.6mm) (52,52.8) ellipse (2.25mm and 4.6mm) (47.4,52.8)--(56.6,52.8);
+\fill[ochre] (54,51) circle (.9mm) (50,54.6) circle (.75mm);
+\node[lab] at (16,61.8) {OLS};
+\node[lab,text=ochre] at (52,61.8) {GWR};
+\node[lab,text=sea] at (92.75,61.8) {LHWR};
+\node[lab,text=plane] at (135.25,61.8) {Tangent plane};
+\node at (16,67.6) {Equal weights};
+\node at (52,67.6) {Surface distance};
+\node at (92.75,67.6) {Hyperbolic distance};
+\node at (135.25,67.6) {Euclidean distance};
+\node[sub] at (16,73) {Common slopes};
+\node[sub] at (52,73) {Selected $k=@GWR_K@$};
+\node[sub] at (92.75,73) {Selected $k=@LHWR_K@$};
+\node[sub] at (135.25,73) {Selected $k=@PLANE_K@$};
+\draw[flow] (92.75,55.8)--(92.75,59.3);
+\draw[flow] (135.25,55.8)--(135.25,59.3);
+\draw[mute,thin] (52,78)--(52,79.5)--(135.25,79.5)--(135.25,78);
+\draw[flow] (92.75,78)--(92.75,81.4);
+\fill[paper] (0,81.5) rectangle (156,94);
+\node[lab,anchor=west] at (2,85.1) {Local fits};
+\node[anchor=west] at (23,85.1) {Apply bisquare weights and screen 20 bandwidths for each model.};
+\node[anchor=west] at (23,90.3) {Select by AICc. Compare paired slopes across bandwidths for 128 economies.};
+\fill[ink] (0,96) rectangle (156,105);
+\node[hd] at (3,100.5) {B\quad Two benchmarks for Oman};
+\node[anchor=east,text=white] at (153,100.5) {Observed renewable share \ @SHARE@\%};
+\node[sub,anchor=west] at (2,109) {Model};
+\node[sub,anchor=west] at (22,109) {Top three external peers};
+\node[sub] at (97,109) {Renewable share (\%)};
+\node[sub,anchor=east] at (154,109) {Slope per 10 pp};
+% Weighted quartiles and medians, with the focal country included.
+\foreach \yy/\method/\col/\bg/\peers/\lo/\midval/\hi/\slope in
+{116/GWR/ochre/sand/@GWR_ROW@,
+125/LHWR/sea/mint/@LHWR_ROW@}{
+\fill[\bg] (0,\yy-4.1) rectangle (156,\yy+4.1);
+\node[anchor=west,lab,text=\col] at (2,\yy) {\method};
+\node[anchor=west] at (22,\yy) {\peers};
+\draw[\col,line width=1.05pt] ({73+1.2*\lo},\yy)--({73+1.2*\hi},\yy);
+\foreach \p in {\lo,\hi}{\draw[\col,line width=.8pt] ({73+1.2*\p},\yy-1.1)--({73+1.2*\p},\yy+1.1);}
+\filldraw[fill=\col,draw=white,line width=.4pt] ({73+1.2*\midval},\yy) circle (1.25mm);
+\node[anchor=east,text=\col,font=\fontsize{10.5}{11}\selectfont] at (153,\yy) {$\slope$};}
+\draw[mute,thin] (73,130.4)--(121,130.4);
+\foreach \p in {0,10,20,30,40}{
+\draw[mute,thin] ({73+1.2*\p},130.4)--({73+1.2*\p},131.6);
+\node[sub] at ({73+1.2*\p},134) {\p};}
+\node[sub,anchor=west] at (2,134) {UAE = United Arab Emirates};
+\end{tikzpicture}
+\end{document})---"
+    values <- c(GWR_K = unname(opt["geographic"]), LHWR_K = unname(opt["lorentz"]),
+                PLANE_K = unname(opt["tangent"]), SHARE = sprintf("%.1f", d$renewable[oman]),
+                GWR_ROW = oman_row("geographic", "gwr"), LHWR_ROW = oman_row("lorentz", "lhwr"))
+    for (key in names(values)) tex <- sub(paste0("@", key, "@"), values[[key]], tex, fixed = TRUE)
+    target <- file.path(normalizePath(work), "Figure_01.eps")
+    tmp <- tempfile("workflow-")
+    stopifnot(dir.create(tmp))
+    old <- setwd(tmp)
+    on.exit(setwd(old))
+    writeLines(tex, "workflow.tex")
+    # Two passes resolve the absolute TikZ page anchors.
+    for (pass in 1:2) {
+      args <- c("-no-shell-escape", "-interaction=batchmode", "-halt-on-error", "workflow.tex")
+      if (system2("pdflatex", args, stdout = FALSE, stderr = FALSE) != 0L) return(FALSE)
+    }
+    if (system2("pdftops", c("-eps", "-level3", "workflow.pdf", "workflow.eps")) != 0L)
+      return(FALSE)
+    isTRUE(file.size("workflow.eps") > 0) && file.copy("workflow.eps", target)
+  }
+
+  # Portable base R layout for systems without the optional typesetting tools.
   workflow <- function() {
     heading(4, 16, "A", "How energy profiles define peers")
     band <- function(y, title, detail, fill) {
@@ -949,10 +1126,10 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       mark(360, y + 21, title, 11, ink, TRUE, .5)
       mark(360, y + 43, detail, 9.5, ink, FALSE, .5)
     }
-    band(43, sprintf("%d economies in 2021", n),
-         "Territorial carbon dioxide emissions per international dollar of GDP", paper)
+    band(43, sprintf("2021      164 initial economies  -  36 incomplete records  =  %d complete records", n),
+         "Outcome: territorial carbon dioxide emissions per 2011 international dollar of GDP", paper)
     band(118, "Four common regressors",
-         "Renewable share, primary energy intensity, income per capita and industry share", mint)
+         "Renewable share, primary energy intensity, GDP per capita and industry share", mint)
     methods <- c("OLS", "geographic", "lorentz", "tangent")
     for (j in seq_along(methods)) {
       x <- 4 + 179 * (j - 1)
@@ -964,36 +1141,40 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       label <- if (j == 1) "Common slopes" else sprintf("Selected k = %d", opt[methods[j]])
       mark(x + 87, 277, label, 9, col, TRUE, .5)
     }
-    mark(541, 195, "Standardized fossil and fuel-import shares", 8.7, sea, TRUE, .5)
-    band(309, "Local fits",
-         "Screen 20 bisquare bandwidths per model, select by AICc and compare paired slopes", paper)
+    mark(360, 195, "FOSSIL and EIMP define profile distances. Both shares are standardized over 128 economies.",
+         8.5, sea, TRUE, .5)
+    band(309, "Local fits: apply bisquare weights and screen 20 bandwidths for each model.",
+         "Select by AICc. Compare paired slopes across bandwidths for 128 economies.", paper)
     heading(4, 409, "B", "Two benchmarks for Oman")
     i <- match("OMN", iso)
     mark(714, 409, sprintf("Observed renewable share: %.1f%%", d$renewable[i]), 9, ink, FALSE, 1)
     mark(12, 443, "Model", 9, muted, TRUE)
-    mark(95, 443, "Top three peers", 9, muted, TRUE)
+    mark(95, 443, "Top three external peers", 9, muted, TRUE)
     mark(460, 443, "Renewable share (%)", 9, muted, TRUE, .5)
     mark(708, 443, "Slope per 10 pp", 9, muted, TRUE, 1)
     for (j in 1:2) {
       y <- 482 + 50 * (j - 1)
       prefix <- c("gwr", "lhwr")[j]
       col <- c(rust, sea)[j]
-      ids <- match(peers$peer[peers$model == c("geographic", "lorentz")[j]], d$country)
+      model <- c("geographic", "lorentz")[j]
       q <- unlist(obs[i, paste0(prefix, c("_q25_pct", "_median_pct", "_q75_pct"))])
       x <- 340 + 6*q
       boxfill(4, y - 21, 716, y + 21, c(sand, mint)[j])
       mark(12, y, toupper(prefix), 10, col, TRUE)
-      mark(95, y, paste(iso[ids], collapse = "   /   "), 10)
+      mark(95, y, peer_names(model), 10)
       rule(x[1], y, x[3], y, col, 2)
       rule(x[c(1,3)], y-6, x[c(1,3)], y+6, col, 1)
       dot(x[2], y, col, "white", 1.2)
       mark(708, y, sprintf("%+.4f", obs[[paste0(prefix, "_per_10pp")]][i]), 11, col, TRUE, 1)
     }
     axis_x(seq(340, 580, 60), 564, seq(0, 40, 10))
-    mark(5, 575, "Country codes: ISO 3166-1 alpha-3", 8.2, muted)
+    mark(5, 575, "UAE = United Arab Emirates", 8.2, muted)
     mark(5, 609, "Peer rankings exclude Oman. Weighted quartiles and medians include Oman.", 9, ink)
   }
-  eps(1, 628, workflow)
+  if (!typeset_workflow()) {
+    message("Using the base R workflow diagram for Figure 1.")
+    eps(1, 628, workflow)
+  }
   eps(2, 507, atlas)
   eps(3, 670, fields)
   eps(4, 388, support_plot)

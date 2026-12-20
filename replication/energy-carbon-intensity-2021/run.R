@@ -2,6 +2,12 @@
 # From this directory: Rscript --vanilla run.R [new_output_directory] [--figures]
 # Input and design checks only: Rscript --vanilla run.R --check
 # Output: tables in a new directory (default: results). Use --figures for seven EPS files.
+# Table files retain their original numbering for compatibility with archived runs.
+# In the paper, Tables 1, 2, 3, 4 and 5 use table_2.tsv through table_6.tsv.
+# Figures 1 through 7 correspond to Figure_01.eps through Figure_07.eps.
+# The reference analysis used LHWL 0.3.0. This repository's root package
+# is 0.3.1 at the revision that supplies this script. Use the archived
+# 0.3.0 source to match the reference environment exactly.
 # rank_counts.tsv gives each rank separately. country_gaps.tsv reports all 128
 # economies. higher_all_75.tsv lists the economies above GWR at all 16 LHWR ranks.
 # No downloads. The optional EPS figures also require maps (reference version 3.4.3).
@@ -584,12 +590,12 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     z <- pmax(0,pmin(1,(val-lim[1])/diff(lim)))
     colorRampPalette(pal)(301)[1+round(z*300)]
   }
-  key <- function(a,b,y,lim,lab,at=seq(lim[1],lim[2],length.out=length(lab)),pal=slp) {
+  key <- function(a,b,y,lim,lab,at=seq(lim[1],lim[2],length.out=length(lab)),pal=slp,pt=8) {
     xx <- seq(a,b,length.out=121)
     boxfill(xx[-121],y,xx[-1]+.6,y+7,colorRampPalette(pal)(120))
     xp <- plane(at,lim[1],lim[2],a,b)
     rule(xp,y+7,xp,y+10,ink)
-    mark(xp,y+19,lab,8,ink,FALSE,.5)
+    mark(xp,y+19,lab,pt,ink,FALSE,.5)
   }
   leader <- function(x,y,u,v,label,color=ink,adj=0,pt=8.4) {
     rule(x,y,u,v,color,.8)
@@ -686,21 +692,23 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       stopifnot(identical(a$iso3,iso),max(abs(a$estimate-vals[,j]))<1e-10)
     }
     titles <- c("Renewable share","Primary energy intensity","GDP per capita","Industry share")
-    units <- c("per 10 percentage points","per 1 MJ / 2021 PPP dollar of GDP","per 1,000 current international dollars","per 10 percentage points")
+    units <- c("10 percentage points","1 MJ per 2021 PPP dollar of GDP","1,000 current international dollars","10 percentage points")
     for(j in 1:4) {
       left <- if(j%%2==1) 4 else 369
       top <- if(j<3) 0 else 337
       v <- vals[,j]
       lim <- if(j==2) c(0,max(v)) else c(-1,1)*max(abs(v))
       pal <- if(j==2) level else slp
-      heading(left+7,top+14,LETTERS[j],titles[j])
-      mark(left+35,top+38,units[j],8.6,muted)
-      xy <- disk(left+169,top+166,114,ramp(v,lim,pal),.88)
+      heading(left+5,top+15,LETTERS[j],titles[j])
+      mark(left+33,top+39,units[j],9.8,muted)
       count <- if(j==2) sum(v>0) else sum(v<0)
-      mark(left+333,top+38,paste(count,if(j==2)"positive" else "negative"),8.4,if(j==2)sea else blue,TRUE,1)
+      boxfill(left+237,top+4,left+340,top+26,if(j==2)mint else "#E5F0F8")
+      mark(left+288.5,top+15,paste(count,if(j==2)"positive" else "negative"),
+           9.6,if(j==2)sea else blue,TRUE,.5)
+      disk(left+172,top+168,113,ramp(v,lim,pal),1.05)
       tick <- c(lim[1],mean(lim),lim[2])
-      lab <- if(j==2)sprintf("%.3f",tick) else c(sprintf("%.4f",lim[1]),"0",sprintf("%.4f",lim[2]))
-      key(left+52,left+286,top+291,lim,lab,pal=pal)
+      lab <- if(j==2)sprintf("%.3f",tick) else c(sprintf("%.4f",lim[1]),"0",sprintf("+%.4f",lim[2]))
+      key(left+52,left+292,top+291,lim,lab,pal=pal,pt=10)
     }
     rule(360,6,360,659)
     rule(6,326,714,326)
@@ -815,22 +823,29 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     f <- subset(obs,lhwr_per_10pp>0)
     f <- f[order(-f$lhwr_per_10pp,f$country),]
     stopifnot(nrow(f)==30,identical(f$iso3,cases$iso3))
-    xx <- function(z)plane(z,-.055,.015,145,333)
-    gx <- function(z)plane(z,0,.069,365,512)
+    xx <- function(z)plane(z,-.055,.015,151,335)
+    gx <- function(z)plane(z,0,.069,367,513)
     rx <- function(z)plane(z,0,85,553,710)
     heading(4,14,"A","Slopes for the renewable share")
     heading(354,14,"B","Paired difference")
     heading(540,14,"C","Renewable share")
-    mark(4,43,"Economy",8.8,muted,TRUE)
-    dot(172,43,"white",rust,.85,22,1.5);mark(184,43,"GWR",8.4,rust,TRUE)
-    dot(255,43,sea,"white",.94);mark(267,43,"LHWR",8.4,sea,TRUE)
-    mark(436,43,"LHWR minus GWR",8.5,muted,FALSE,.5)
-    mark(629,43,"Weighted middle 50%",8.5,muted,FALSE,.5)
-    yy <- 72+21*(0:29)
+    mark(5,43,"Economy",9.6,muted,TRUE)
+    dot(165,43,"white",rust,.91,22,1.5);mark(177,43,"GWR",9.3,rust,TRUE)
+    dot(253,43,sea,"white",1);mark(265,43,"LHWR",9.3,sea,TRUE)
+    mark(438,43,"LHWR minus GWR",9.3,muted,FALSE,.5)
+    # The key follows the upper and lower marks within each country row.
+    rule(545,36,573,36,sea,1.8);dot(559,36,sea,sea,.64)
+    mark(583,36,"LHWR",9.1,sea,TRUE)
+    rule(545,52,573,52,rust,1.5);dot(559,52,"white",rust,.69,22,1.1)
+    mark(583,52,"GWR",9.1,rust,TRUE)
+    mark(680,36,"Median",8.6,muted,FALSE,.5)
+    mark(680,52,"and IQR",8.6,muted,FALSE,.5)
+    yy <- 74+21*(0:29)
     for(j in 1:30) {
       v <- yy[j]
       bg <- if(cases$lhwr84[j]>0) "#DFEEED" else if(j%%2) "#F1F5F7" else "white"
       boxfill(2,v-10.5,718,v+10.5,bg)
+      if (cases$lhwr84[j]>0) boxfill(2,v-10.5,5,v+10.5,sea)
     }
     for(t in c(-.05,-.03,-.01,0,.01)) rule(xx(t),61,xx(t),692,if(t==0) ink else gridcol,.78,if(t==0)2 else 1)
     for(t in seq(0,.06,.02))rule(gx(t),61,gx(t),692,gridcol,.7)
@@ -840,7 +855,7 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
     for(j in 1:30) {
       z <- f[j,]; v <- yy[j]
       nm <- switch(z$iso3, "EGY"="Egypt", "BIH"="Bosnia & Herzegovina", z$country)
-      mark(6,v,nm,8.05,ink,cases$lhwr84[j]>0)
+      mark(10,v,nm,9.45,ink,cases$lhwr84[j]>0)
       rule(xx(z$gwr_per_10pp),v,xx(z$lhwr_per_10pp),v,"#7D949E",1.1)
       dot(xx(z$gwr_per_10pp),v,"white",rust,.79,22,1.2)
       dot(xx(z$lhwr_per_10pp),v,sea,"white",.86)
@@ -848,26 +863,30 @@ draw_figures <- function(work, d, design, results, diagnostics, uncertainty, sum
       stopifnot(dv>0,dv<.069)
       se <- contrast_rows(z$iso3,"geographic")$paired_se
       stopifnot(dv-max(se)>0,dv+max(se)<.069)
-      rule(gx(dv-max(se)),v,gx(dv+max(se)),v,ink,1)
-      rule(gx(dv-min(se)),v,gx(dv+min(se)),v,ink,2.5)
+      rule(gx(dv-max(se)),v,gx(dv+max(se)),v,ink,1.15)
+      ends <- gx(dv+c(-1,1)*max(se))
+      rule(ends,v-2.7,ends,v+2.7,ink,1)
+      rule(gx(dv-min(se)),v,gx(dv+min(se)),v,ink,2.8)
       dot(gx(dv),v,ink,"white",.85,23)
-      rule(rx(z$lhwr_q25_pct),v-3.3,rx(z$lhwr_q75_pct),v-3.3,sea,1.6)
-      rule(rx(z$gwr_q25_pct),v+3.3,rx(z$gwr_q75_pct),v+3.3,rust,1.4)
-      dot(rx(z$lhwr_median_pct),v-3.3,sea,sea,.53)
-      dot(rx(z$gwr_median_pct),v+3.3,"white",rust,.56,22,1)
+      rule(rx(z$lhwr_q25_pct),v-3.9,rx(z$lhwr_q75_pct),v-3.9,sea,1.6)
+      rule(rx(z$gwr_q25_pct),v+3.9,rx(z$gwr_q75_pct),v+3.9,rust,1.4)
+      dot(rx(z$lhwr_median_pct),v-3.9,sea,sea,.62)
+      dot(rx(z$gwr_median_pct),v+3.9,"white",rust,.66,22,1)
     }
-    axis_x(xx(c(-.05,-.03,-.01,0,.01)),694,c("-.05","-.03","-.01","0",".01"))
-    axis_x(gx(seq(0,.06,.02)),694,c("0",".02",".04",".06"))
-    axis_x(rx(seq(0,80,20)),694,seq(0,80,20))
-    mark(239,731,"Slope per 10 pp",8.7,ink,TRUE,.5)
-    mark(438,731,"Difference per 10 pp",8.7,ink,TRUE,.5)
-    mark(632,731,"Renewable share (%)",8.7,ink,TRUE,.5)
+    axis_x(xx(c(-.05,-.03,-.01,0,.01)),694,c("-.05","-.03","-.01","0",".01"),9)
+    axis_x(gx(seq(0,.06,.02)),694,c("0",".02",".04",".06"),9)
+    axis_x(rx(seq(0,80,20)),694,seq(0,80,20),9)
+    mark(243,731,"Slope per 10 pp",9.4,ink,TRUE,.5)
+    mark(438,731,"Difference per 10 pp",9.4,ink,TRUE,.5)
+    mark(632,731,"Renewable share (%)",9.4,ink,TRUE,.5)
     boxfill(3,747,717,779,paper)
-    boxfill(13,756,35,770,"#DFEEED","#8CAFAF")
-    mark(43,763,"Positive at k = 84",8.2,sea,TRUE)
-    rule(166,763,223,763,ink,1);rule(172,763,217,763,ink,2.5)
-    dot(194,763,ink,"white",.85,23)
-    mark(233,763,"One paired SE at the smallest and largest residual scales",8.4)
+    boxfill(11,755,31,771,"#DFEEED","#8CAFAF");boxfill(11,755,14,771,sea)
+    mark(39,763,"Positive LHWR slope at k = 84",9,sea,TRUE)
+    rule(269,763,316,763,ink,2.8);dot(292.5,763,ink,"white",.85,23)
+    mark(326,763,"One SE, smallest scale",9)
+    rule(498,763,552,763,ink,1.1);rule(c(498,552),760,c(498,552),766,ink,1)
+    dot(525,763,ink,"white",.85,23)
+    mark(562,763,"One SE, largest scale",9)
   }
   heat_plot <- function() {
     comp <- summaries

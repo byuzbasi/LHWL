@@ -49,7 +49,7 @@ software <- entries[[which(keys == "LHWL")]]
 cff <- list(
   "cff-version" = "1.2.0",
   message = paste(
-    "Please cite LHWL and, when available, the primary LHWR methods paper.",
+    "Please cite LHWL and, for Gaussian LHWR, the primary methods paper.",
     "For an extension, additionally cite the corresponding methods paper."
   ),
   type = "software", title = software$title, version = meta$Version,

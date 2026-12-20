@@ -1,5 +1,8 @@
 # LHWL 0.3.1
 
+- Updated the Gaussian LHWR citation after acceptance for publication in
+  *The American Statistician*. The link points to the [arXiv preprint](https://arxiv.org/abs/2609.22985).
+
 - Added the Gaussian LHWR methods preprint to the citation records and a
   reproducible economic-peer map to the WDI example. No estimator changed.
 

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: Please cite LHWL and, when available, the primary LHWR methods paper. For
-  an extension, additionally cite the corresponding methods paper.
+message: Please cite LHWL and, for Gaussian LHWR, the primary methods paper. For an
+  extension, additionally cite the corresponding methods paper.
 type: software
 title: 'LHWL: Lorentz Hyperbolic Weighted Learning'
 version: 0.3.1
@@ -32,4 +32,4 @@ references:
         given-names: Zühal
     year: 2026
     url: https://arxiv.org/abs/2609.22985
-    notes: arXiv:2609.22985. Accepted pending minor revisions at The American Statistician
+    notes: 'Accepted for publication in The American Statistician. Preprint: arXiv:2609.22985'

@@ -24,14 +24,14 @@ Weighted Learning*. R package version 0.3.1,
     }
 
 Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). “Lorentz Hyperbolic Weighted
-Regression: Theory for Fixed and Estimated Representations.”
-arXiv:2609.22985. Accepted pending minor revisions at The American
-Statistician, <https://arxiv.org/abs/2609.22985>.
+Regression: Theory for Fixed and Estimated Representations.” Accepted
+for publication in The American Statistician. Preprint:
+arXiv:2609.22985, <https://arxiv.org/abs/2609.22985>.
 
     @Misc{YuzbasiLHWR2026,
       title = {Lorentz Hyperbolic Weighted Regression: Theory for Fixed and Estimated Representations},
       author = {Bahadır Yüzbaşı and Zühal {Küçükarslan Yüzbaşı}},
       year = {2026},
-      note = {arXiv:2609.22985. Accepted pending minor revisions at The American Statistician},
+      note = {Accepted for publication in The American Statistician. Preprint: arXiv:2609.22985},
       url = {https://arxiv.org/abs/2609.22985},
     }

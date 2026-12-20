@@ -8,8 +8,8 @@ observations determine the weights of each local fit.
 **Methods paper** · *Lorentz Hyperbolic Weighted Regression: Theory for
 Fixed and Estimated Representations*  
 Bahadır Yüzbaşı and Zühal Küçükarslan Yüzbaşı  
-**Accepted pending minor revisions** at *The American Statistician*.
-[Read the preprint on arXiv](https://arxiv.org/abs/2609.22985).
+**Accepted for publication** in *The American Statistician*. [Read the
+preprint on arXiv](https://arxiv.org/abs/2609.22985).
 
 [Run the WDI example](#a-reproducible-lhwr-example) ·
 [Documentation](https://byuzbasi.github.io/LHWL/) · [Function
@@ -371,9 +371,9 @@ DOI. LHWL is distributed under GPL (\>= 3).
   Weighted Learning*. R package version 0.3.1,
   <https://github.com/byuzbasi/LHWL>.
 - Yüzbaşı B, Küçükarslan Yüzbaşı Z (2026). “Lorentz Hyperbolic Weighted
-  Regression: Theory for Fixed and Estimated Representations.”
-  arXiv:2609.22985. Accepted pending minor revisions at The American
-  Statistician, <https://arxiv.org/abs/2609.22985>.
+  Regression: Theory for Fixed and Estimated Representations.” Accepted
+  for publication in The American Statistician. Preprint:
+  arXiv:2609.22985, <https://arxiv.org/abs/2609.22985>.
 
 # Package index
 
